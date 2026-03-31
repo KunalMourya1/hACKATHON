@@ -1,0 +1,39 @@
+[
+  {
+    "title": "AuthBreeze",
+    "problem": "Authentication boilerplates are tedious and take too long to set up for MVP.",
+    "solution": "A dropping Next.js component that adds full auth (Google, Github, Email) in 1 line of code.",
+    "techStack": [
+      "Next.js",
+      "Tailwind",
+      "Supabase Auth"
+    ],
+    "id": "5ldmzg",
+    "createdAt": "2026-03-31T08:59:41.426Z"
+  },
+  {
+    "title": "SubTracker",
+    "problem": "Subscription management is fragmented across many different apps.",
+    "solution": "A unified dashboard that automatically detects and tracks your active SaaS subscriptions via your bank API.",
+    "techStack": [
+      "React",
+      "Node.js",
+      "Plaid API",
+      "MongoDB"
+    ],
+    "id": "z9ib9f",
+    "createdAt": "2026-03-31T08:59:41.427Z"
+  },
+  {
+    "title": "PR-GPT",
+    "problem": "Writing PR descriptions takes precious developer time and they are often poor quality.",
+    "solution": "A Github Action that automatically reads your commits and uses AI to generate the perfect PR description.",
+    "techStack": [
+      "Github Actions",
+      "OpenAI API",
+      "TypeScript"
+    ],
+    "id": "r1cezr",
+    "createdAt": "2026-03-31T08:59:41.428Z"
+  }
+]
