@@ -10,7 +10,11 @@ import { SmartFilters } from '@/components/ui/SmartFilters';
 import type { EnhancedIdea } from '@/lib/types';
 
 export default function Results() {
-  const { ideas, setIdeas, filters } = useAppStore();
+  // Use granular selectors for performance
+  const ideas = useAppStore(s => s.ideas);
+  const setIdeas = useAppStore(s => s.setIdeas);
+  const filters = useAppStore(s => s.filters);
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -69,8 +73,8 @@ export default function Results() {
     <div className="min-h-[calc(100vh-56px)] bg-[#050508] bg-noise text-white page-enter">
       {/* Background Glows */}
       <div className="fixed top-0 left-0 w-full h-full pointer-events-none">
-        <div className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-indigo-900/5 rounded-full blur-[150px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-900/5 rounded-full blur-[120px]" />
+        <div className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-indigo-900/5 rounded-full blur-[60px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-900/5 rounded-full blur-[40px]" />
       </div>
 
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 relative z-10">
@@ -109,9 +113,9 @@ export default function Results() {
 
         {/* Content */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-80 w-full rounded-2xl skeleton border border-white/[0.04]" />
+          <div className="grid grid-cols-1 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-64 w-full rounded-2xl skeleton border border-white/[0.04]" />
             ))}
           </div>
         ) : filteredIdeas.length === 0 ? (
@@ -137,7 +141,7 @@ export default function Results() {
             </Link>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-6">
             {filteredIdeas.map((idea, idx) => (
               <IdeaCard key={idea.id} idea={idea} index={idx} />
             ))}

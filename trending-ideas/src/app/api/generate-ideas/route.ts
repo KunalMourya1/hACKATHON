@@ -53,6 +53,99 @@ const semanticEngine: SemanticMapping[] = [
 const fallbackSolution = "A modern SaaS product wrapping advanced capabilities into a simple interface specifically to fix: '$1'.";
 const fallbackTechStack = ['Next.js', 'Tailwind CSS', 'Vercel Edge', 'Supabase'];
 
+function generateRoadmap(difficulty: 'easy' | 'medium' | 'hard', techStack: string[]): any {
+  const steps: any[] = [];
+  const stackStr = techStack.join(', ');
+
+  // Phase 1: Planning
+  steps.push({
+    id: 'p1',
+    title: 'Project Setup & Architecture',
+    description: `Initialize a modern codebase using ${stackStr}. Configure essential project structure, ESLint, and environment variables.`,
+    duration: 'Day 1-2',
+    phase: 'planning',
+    milestones: ['Git repository initialization', 'Tech stack configuration', 'Basic folder structure design'],
+    techStack: ['GitHub', 'Figma', 'ESLint', techStack[0] || 'Node']
+  });
+
+  // Phase 2: Core Development
+  if (difficulty === 'easy') {
+    steps.push({
+      id: 'd1',
+      title: 'Core Feature Implementation',
+      description: 'Build the primary value proposition and essential user workflows.',
+      duration: 'Day 3-5',
+      phase: 'development',
+      milestones: ['Database schema design', 'MVP frontend components', 'Core logic implementation'],
+      techStack: techStack
+    });
+  } else if (difficulty === 'medium') {
+    steps.push({
+      id: 'd1',
+      title: 'Database & API Design',
+      description: 'Implement a robust backend with secure endpoints and data validation.',
+      duration: 'Week 1',
+      phase: 'development',
+      milestones: ['Schema definition', 'API endpoint logic', 'Authentication & Authorization'],
+      techStack: [techStack[0] || 'Node', 'PostgreSQL', 'Prisma', 'Auth']
+    });
+    steps.push({
+      id: 'd2',
+      title: 'UI/UX & Frontend Integration',
+      description: 'Create a high-fidelity interface with smooth interactive elements and animations.',
+      duration: 'Week 2',
+      phase: 'development',
+      milestones: ['State management setup', 'Responsive dashboard', 'Real-time data fetching'],
+      techStack: [techStack[1] || 'React', 'Zustand', 'Tailwind CSS', 'Framer Motion']
+    });
+  } else {
+    steps.push({
+      id: 'd1',
+      title: 'Complex Backend Architecture',
+      description: 'Handle high-volume processing and advanced integrations.',
+      duration: 'Week 1-2',
+      phase: 'development',
+      milestones: ['Microservices/Edge logic', 'Advanced caching', 'Third-party API integrations'],
+      techStack: [techStack[0] || 'Node', 'Redis', 'Docker', 'GraphQL']
+    });
+    steps.push({
+      id: 'd2',
+      title: 'Advanced AI/Data Pipeline',
+      description: 'Custom AI fine-tuning or complex data processing workflows.',
+      duration: 'Week 3',
+      phase: 'development',
+      milestones: ['Model implementation', 'Data sanitization', 'Advanced vector search'],
+      techStack: ['Python', 'TensorFlow', 'Pinecone', techStack[1] || 'Next.js']
+    });
+    steps.push({
+      id: 'd3',
+      title: 'Enterprise-grade Security & UI',
+      description: 'Full polish with extreme attention to detail and performance.',
+      duration: 'Week 4',
+      phase: 'development',
+      milestones: ['End-to-end encryption', 'Performance profiling', 'Multi-tenant support'],
+      techStack: ['Cloudflare', 'AWS KMS', 'Stripe', 'Datadog']
+    });
+  }
+
+  // Phase 3: Launch
+  steps.push({
+    id: 'l1',
+    title: 'Testing & Production Deployment',
+    description: 'Final quality assurance and public launch sequence.',
+    duration: difficulty === 'easy' ? 'Day 6-7' : 'Final Week',
+    phase: 'launch',
+    milestones: ['Cross-device testing', 'Analytics integration', 'Vercel/Production deployment'],
+    techStack: ['Vercel', 'GitHub Actions', 'PostHog', 'Sentry']
+  });
+
+  return {
+    steps,
+    estimatedTotalTime: difficulty === 'easy' ? '1 week' : difficulty === 'medium' ? '1 month' : '2+ months',
+    difficulty
+  };
+}
+
 function generateTitle(topic: string, problemStr: string): string {
   const prefixes = ['Smart', 'Neo', 'Omni', 'True', 'Fast', 'Hyper', 'Core', 'Meta', 'Zen', 'Arc'];
   const suffixes = ['Flow', 'Sync', 'Base', 'Hub', 'Tracker', 'Pilot', 'Engine', 'Scale', 'Lens', 'Forge'];
@@ -97,6 +190,7 @@ function processIdeaAlgorithmically(enrichedProblem: any, baseTopic: string) {
     validation: enrichedProblem.validation,
     sourceSubreddits: enrichedProblem.sourceSubreddits,
     tags: enrichedProblem.tags,
+    roadmap: generateRoadmap(enrichedProblem.difficulty, chosenStack),
   };
 }
 
@@ -119,7 +213,7 @@ export async function POST(req: Request) {
         }];
 
     // Clear old ideas for fresh generation
-    clearIdeas();
+    await clearIdeas();
 
     const selectedProblems = enrichedProblems.slice(0, 10);
 
@@ -127,7 +221,7 @@ export async function POST(req: Request) {
       return processIdeaAlgorithmically(ep, baseTopic);
     });
 
-    const savedIdeas = saveIdeas(generatedIdeas);
+    const savedIdeas = await saveIdeas(generatedIdeas);
 
     await new Promise(resolve => setTimeout(resolve, 500));
 

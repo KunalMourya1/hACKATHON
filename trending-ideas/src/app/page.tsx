@@ -19,7 +19,11 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [loadingState, setLoadingState] = useState('');
   const router = useRouter();
-  const { addSearchHistory, setIdeas, setIsGenerating, setLoadingMessage } = useAppStore();
+  const addSearchHistory = useAppStore(s => s.addSearchHistory);
+  const setIdeas = useAppStore(s => s.setIdeas);
+  const setIsGenerating = useAppStore(s => s.setIsGenerating);
+  const setLoadingMessage = useAppStore(s => s.setLoadingMessage);
+
 
   const handleGenerate = async () => {
     if (!topic.trim()) return;
@@ -68,40 +72,29 @@ export default function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2 }}
-          className="absolute top-[15%] left-[20%] w-[600px] h-[600px] bg-indigo-600/8 rounded-full blur-[150px]"
+          className="absolute top-[15%] left-[20%] w-[600px] h-[600px] bg-indigo-600/5 rounded-full blur-[60px]"
         />
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2, delay: 0.3 }}
-          className="absolute bottom-[10%] right-[15%] w-[500px] h-[500px] bg-purple-600/8 rounded-full blur-[130px]"
+          className="absolute bottom-[10%] right-[15%] w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[40px]"
         />
         <div className="absolute inset-0 dot-grid opacity-30" />
       </div>
 
       {/* Hero Content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-56px)] px-4">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06] mb-8"
-        >
-          <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-          <span className="text-[11px] font-medium text-gray-400 tracking-wide">Market Intelligence Engine — v2.0</span>
-        </motion.div>
+
 
         {/* Title */}
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tighter text-center leading-[1.05] mb-6 max-w-5xl"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-center leading-[1.05] mb-6 max-w-5xl"
         >
-          Build What People{' '}
-          <br className="hidden md:block" />
-          <span className="text-gradient">Actually Need</span>
+          Build What People <span className="text-gradient">Actually Need</span>
         </motion.h1>
 
         {/* Subtitle */}
@@ -111,7 +104,7 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-base md:text-lg text-gray-500 max-w-2xl text-center mb-10 leading-relaxed font-light"
         >
-          TrendIdea AI scans real conversations across Reddit, identifies validated pain points, 
+          FoundrSignal AI scans real conversations across Reddit, identifies validated pain points, 
           and generates startup ideas with trend scores, market validation, and build estimates.
         </motion.p>
 

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/ui/Navbar";
 import { ChatPanel } from "@/components/ui/ChatPanel";
+import { Footer } from "@/components/ui/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TrendIdea AI — Market Intelligence Platform",
+  title: "FoundrSignal AI — Market Intelligence Platform",
   description: "Discover validated startup ideas from real-world data. AI-powered market intelligence that turns social signals into actionable business opportunities.",
   keywords: "startup ideas, market intelligence, AI, trend analysis, Reddit, product ideas",
 };
@@ -32,9 +33,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#050508]">
         <Navbar />
-        <main className="flex-1 pt-14 pb-16 md:pb-0">
+        <main className="flex-1 pt-[122px]">
           {children}
         </main>
+        <Footer />
         <ChatPanel />
       </body>
     </html>

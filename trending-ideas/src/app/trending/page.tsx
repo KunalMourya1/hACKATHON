@@ -8,7 +8,9 @@ import { IdeaCard } from '@/components/ui/IdeaCard';
 import type { EnhancedIdea } from '@/lib/types';
 
 export default function Trending() {
-  const { ideas, setIdeas } = useAppStore();
+  const ideas = useAppStore(s => s.ideas);
+  const setIdeas = useAppStore(s => s.setIdeas);
+  
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'hot' | 'emerging' | 'top'>('hot');
 
@@ -92,9 +94,9 @@ export default function Trending() {
 
         {/* Content */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-80 skeleton rounded-2xl" />
+          <div className="grid grid-cols-1 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-64 rounded-2xl skeleton border border-white/[0.04]" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -113,52 +115,16 @@ export default function Trending() {
             </a>
           </motion.div>
         ) : (
-          <>
-            {/* Top 3 Highlight */}
-            {activeTab === 'hot' && filtered.length >= 3 && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                {filtered.slice(0, 3).map((idea, i) => (
-                  <motion.div
-                    key={idea.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className={`relative glass border rounded-xl p-5 card-hover ${
-                      i === 0 ? 'border-amber-500/20 glow-brand' : 'border-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span className={`text-2xl font-black ${i === 0 ? 'text-amber-400' : i === 1 ? 'text-gray-300' : 'text-amber-600'}`}>
-                        #{i + 1}
-                      </span>
-                      <span className="text-lg font-bold font-mono text-indigo-400">
-                        🔥 {idea.trendScore?.score || 0}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-white mb-1">{idea.title}</h3>
-                    <p className="text-xs text-gray-500 line-clamp-2">{idea.problem}</p>
-                    <div className="flex items-center gap-2 mt-3">
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/15">
-                        {idea.category}
-                      </span>
-                      <span className={`text-[10px] font-medium capitalize ${
-                        idea.trendScore?.growth === 'rising' ? 'text-emerald-400' : 'text-gray-500'
-                      }`}>
-                        📈 {idea.trendScore?.growth}
-                      </span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-
-            {/* Full Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {(activeTab === 'hot' ? filtered.slice(3) : filtered).map((idea, idx) => (
-                <IdeaCard key={idea.id} idea={idea} index={idx} />
-              ))}
-            </div>
-          </>
+          <div className="grid grid-cols-1 gap-6">
+            {filtered.map((idea, idx) => (
+              <IdeaCard 
+                key={idea.id} 
+                idea={idea} 
+                index={idx} 
+                rank={activeTab === 'hot' && idx < 3 ? idx + 1 : undefined}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>

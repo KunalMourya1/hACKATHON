@@ -2,17 +2,29 @@
 
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LucideBookmark, LucidePlus, LucideX, LucideFolder, LucideSparkles } from 'lucide-react';
+import { 
+  LucideBookmark, LucidePlus, LucideX, LucideFolder, LucideSparkles,
+  LucideLayoutGrid, LucideMap 
+} from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { IdeaCard } from '@/components/ui/IdeaCard';
 import { cn } from '@/lib/utils';
+import { RoadmapPreviewCard } from '@/components/ui/RoadmapPreviewCard';
+import type { EnhancedIdea, Collection, SavedIdea } from '@/lib/types';
 
 const COLLECTION_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#a855f7', '#ec4899', '#14b8a6'];
 const COLLECTION_ICONS = ['⭐', '🚀', '⚡', '🎯', '💡', '🔥', '🏆', '📌'];
 
 export default function Saved() {
-  const { ideas, savedIdeas, collections, createCollection, deleteCollection } = useAppStore();
+  // Use granular selectors for 60FPS performance
+  const ideas = useAppStore(s => s.ideas);
+  const savedIdeas = useAppStore(s => s.savedIdeas);
+  const collections = useAppStore(s => s.collections);
+  const createCollection = useAppStore(s => s.createCollection);
+  const deleteCollection = useAppStore(s => s.deleteCollection);
+
   const [activeCollection, setActiveCollection] = useState<string>('all');
+  const [viewMode, setViewMode] = useState<'ideas' | 'roadmaps'>('ideas');
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -20,15 +32,15 @@ export default function Saved() {
   const [selectedIcon, setSelectedIcon] = useState(COLLECTION_ICONS[0]);
 
   const savedIdeaObjects = useMemo(() => {
-    const savedIds = savedIdeas.map(s => s.ideaId);
-    return ideas.filter(i => savedIds.includes(i.id));
+    const savedIds = savedIdeas.map((s: SavedIdea) => s.ideaId);
+    return ideas.filter((i: EnhancedIdea) => savedIds.includes(i.id));
   }, [ideas, savedIdeas]);
 
   const displayedIdeas = useMemo(() => {
     if (activeCollection === 'all') return savedIdeaObjects;
-    const col = collections.find(c => c.id === activeCollection);
+    const col = collections.find((c: Collection) => c.id === activeCollection);
     if (!col) return savedIdeaObjects;
-    return ideas.filter(i => col.ideaIds.includes(i.id));
+    return ideas.filter((i: EnhancedIdea) => col.ideaIds.includes(i.id));
   }, [activeCollection, savedIdeaObjects, collections, ideas]);
 
   const handleCreate = () => {
@@ -53,13 +65,42 @@ export default function Saved() {
               {savedIdeaObjects.length} idea{savedIdeaObjects.length !== 1 ? 's' : ''} saved across {collections.length} collection{collections.length !== 1 ? 's' : ''}
             </p>
           </div>
-          <button
-            onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all btn-press"
-          >
-            <LucidePlus className="w-3.5 h-3.5" />
-            New Collection
-          </button>
+          <div className="flex flex-col items-end gap-3">
+            <div className="flex p-1 bg-white/[0.04] border border-white/[0.06] rounded-xl">
+              <button
+                onClick={() => setViewMode('ideas')}
+                className={cn(
+                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all',
+                  viewMode === 'ideas' 
+                    ? 'bg-white text-black shadow-lg' 
+                    : 'text-gray-500 hover:text-gray-300'
+                )}
+              >
+                <LucideLayoutGrid className="w-3 h-3" />
+                Ideas
+              </button>
+              <button
+                onClick={() => setViewMode('roadmaps')}
+                className={cn(
+                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all',
+                  viewMode === 'roadmaps' 
+                    ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' 
+                    : 'text-gray-500 hover:text-gray-300'
+                )}
+              >
+                <LucideMap className="w-3 h-3" />
+                Roadmaps
+              </button>
+            </div>
+            
+            <button
+              onClick={() => setShowCreate(!showCreate)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all btn-press"
+            >
+              <LucidePlus className="w-3.5 h-3.5" />
+              New Collection
+            </button>
+          </div>
         </div>
 
         {/* Create Collection Modal */}
@@ -159,7 +200,7 @@ export default function Saved() {
             <LucideBookmark className="w-3.5 h-3.5" />
             All Saved ({savedIdeaObjects.length})
           </button>
-          {collections.map(col => (
+          {collections.map((col: Collection) => (
             <button
               key={col.id}
               onClick={() => setActiveCollection(col.id)}
@@ -185,31 +226,62 @@ export default function Saved() {
           ))}
         </div>
 
-        {/* Ideas Grid */}
-        {displayedIdeas.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-32 text-center"
-          >
-            <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-              <LucideBookmark className="w-7 h-7 text-gray-600" />
-            </div>
-            <h2 className="text-xl font-bold text-gray-300 mb-2">No saved ideas</h2>
-            <p className="text-sm text-gray-500 mb-6 max-w-sm">
-              Bookmark ideas from the results page to save them here.
-            </p>
-            <a href="/results" className="px-5 py-2.5 bg-white text-black rounded-lg font-medium text-sm hover:bg-gray-200 transition-colors btn-press inline-block">
-              Browse Ideas
-            </a>
-          </motion.div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {displayedIdeas.map((idea, idx) => (
-              <IdeaCard key={idea.id} idea={idea} index={idx} />
-            ))}
-          </div>
-        )}
+        {/* Content Section */}
+        <AnimatePresence mode="wait">
+          {viewMode === 'ideas' ? (
+            <motion.div
+              key="ideas-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+            >
+              {displayedIdeas.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-32 text-center">
+                  <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
+                    <LucideBookmark className="w-7 h-7 text-gray-600" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-300 mb-2">No saved ideas</h2>
+                  <p className="text-sm text-gray-500 mb-6 max-w-sm">Bookmark ideas from the results page to save them here.</p>
+                  <a href="/results" className="px-5 py-2.5 bg-white text-black rounded-lg font-medium text-sm hover:bg-gray-200 transition-colors btn-press inline-block">Browse Ideas</a>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-6">
+                  {displayedIdeas.map((idea: EnhancedIdea, idx: number) => (
+                    <IdeaCard key={idea.id} idea={idea} index={idx} />
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="roadmaps-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+            >
+              {displayedIdeas.filter((i: EnhancedIdea) => !!i.roadmap).length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-32 text-center">
+                  <div className="w-20 h-20 rounded-3xl bg-indigo-500/5 border border-indigo-500/10 flex items-center justify-center mb-6">
+                    <LucideMap className="w-8 h-8 text-indigo-500/50" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-2">Build your first roadmap</h2>
+                  <p className="text-sm text-gray-500 mb-8 max-w-sm">Save ideas and open their roadmaps to see them listed here for quick access.</p>
+                  <a href="/" className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-xl shadow-indigo-500/20 hover:bg-indigo-500 transition-all">Discover Trends</a>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-8">
+                  {displayedIdeas
+                    .filter((i: EnhancedIdea) => !!i.roadmap)
+                    .map((idea: EnhancedIdea, idx: number) => (
+                      <RoadmapPreviewCard key={idea.id} idea={idea} index={idx} />
+                    ))}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

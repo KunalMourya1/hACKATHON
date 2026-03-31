@@ -177,7 +177,7 @@ export const useAppStore = create<AppState>()(
       setLoadingMessage: (msg) => set({ loadingMessage: msg }),
     }),
     {
-      name: 'trendidea-storage',
+      name: 'foundrsignal-storage',
       partialize: (state) => ({
         savedIdeas: state.savedIdeas,
         collections: state.collections,

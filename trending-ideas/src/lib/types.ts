@@ -1,4 +1,4 @@
-// Core enhanced types for TrendIdea AI Market Intelligence Platform
+// Core enhanced types for FoundrSignal AI Market Intelligence Platform
 
 export interface TrendScore {
   score: number; // 0-100
@@ -13,6 +13,22 @@ export interface ValidationEvidence {
   mentionCount: number;
   targetAudience: string;
   whyValid: string;
+}
+
+export interface RoadmapStep {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  phase: 'planning' | 'development' | 'launch';
+  milestones: string[];
+  techStack?: string[];
+}
+
+export interface Roadmap {
+  steps: RoadmapStep[];
+  estimatedTotalTime: string;
+  difficulty: 'easy' | 'medium' | 'hard';
 }
 
 export interface EnhancedIdea {
@@ -30,6 +46,7 @@ export interface EnhancedIdea {
   validation: ValidationEvidence;
   sourceSubreddits: string[];
   tags: string[];
+  roadmap?: Roadmap;
 }
 
 export interface Collection {
